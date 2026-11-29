@@ -82,6 +82,12 @@ jobs:
           restore-keys: |
             podcast-cache-
 
+      - name: Cache Kokoro voice model
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: kokoro-model-v1.0
+
       - name: Write YouTube cookies (optional)
         env:
           YT_COOKIES: ${{ secrets.YT_COOKIES }}

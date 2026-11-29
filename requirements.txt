@@ -8,3 +8,4 @@ google-auth
 google-auth-httplib2
 rembg[cpu]
 opencv-python-headless<5
+kokoro-onnx==0.6.1

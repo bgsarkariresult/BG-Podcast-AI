@@ -5,7 +5,7 @@ Podcast Summary Bot
 -------------------
 YouTube podcast link  ->  Hindi summary video(s) with English captions  ->  YouTube upload.
 Runs on GitHub Actions (.github/workflows/podcast_summary.yml). Uses only free tiers:
-Gemini (3 keys, round-robin), Groq (Whisper + LLM fallback), edge-tts, ffmpeg.
+Gemini (3 keys, round-robin), Groq (Whisper + LLM fallback), Kokoro TTS (backup: edge-tts), ffmpeg.
 """
 import asyncio
 import hashlib
@@ -34,7 +34,17 @@ GEMINI_MODELS = [m.strip() for m in (os.getenv("GEMINI_MODEL") or "gemini-3.6-fl
 # Groq model names change often; leave these unset to auto-pick from Groq's live model list.
 GROQ_LLM = os.getenv("GROQ_LLM_MODEL") or ""
 GROQ_STT = os.getenv("GROQ_STT_MODEL") or ""
-VOICE = os.getenv("TTS_VOICE", "hi-IN-MadhurNeural")
+# Main voice: Kokoro (offline, no API key). Backup: edge-tts, used if Kokoro fails.
+KOKORO_VOICE = os.getenv("KOKORO_VOICE") or "hm_omega"
+KOKORO_SPEED = float(os.getenv("KOKORO_SPEED") or 1.0)
+KOKORO_DIR = Path(os.getenv("KOKORO_DIR") or "models")
+KOKORO_BASE = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
+KOKORO_FILES = {  # file name -> sha256
+    "kokoro-v1.0.onnx": "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5",
+    "voices-v1.0.bin": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
+}
+KOKORO_MAX_CHARS = 200  # long text is synthesised in small pieces
+VOICE = os.getenv("TTS_VOICE", "hi-IN-MadhurNeural")  # backup voice
 TTS_RATE = os.getenv("TTS_RATE", "+0%")
 WORDS_PER_PART = int(os.getenv("WORDS_PER_PART", "900"))  # ~6 min of Hindi speech
 MIN_PART_SEC = int(os.getenv("MIN_PART_SEC", "240"))  # a part shorter than this is regenerated once (long is fine)
@@ -770,9 +780,96 @@ async def tts_all(segments, pdir):
     return paths
 
 
+_kokoro = None
+
+
+def _sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def kokoro_model():
+    """Load Kokoro once; download the model files the first time."""
+    global _kokoro
+    if _kokoro is None:
+        from kokoro_onnx import Kokoro
+        KOKORO_DIR.mkdir(parents=True, exist_ok=True)
+        for name, digest in KOKORO_FILES.items():
+            dest = KOKORO_DIR / name
+            if dest.exists() and _sha256(dest) == digest:
+                continue
+            log(f"downloading {name}")
+            tmp = dest.with_name(name + ".part")
+            with requests.get(KOKORO_BASE + name, stream=True, timeout=120) as r:
+                r.raise_for_status()
+                with open(tmp, "wb") as f:
+                    for block in r.iter_content(1 << 20):
+                        f.write(block)
+            if _sha256(tmp) != digest:
+                raise RuntimeError(f"{name}: download is corrupt (checksum mismatch)")
+            tmp.replace(dest)
+        _kokoro = Kokoro(str(KOKORO_DIR / "kokoro-v1.0.onnx"), str(KOKORO_DIR / "voices-v1.0.bin"))
+    return _kokoro
+
+
+def _tts_pieces(text, limit=KOKORO_MAX_CHARS):
+    """Split into sentences; break very long sentences at word boundaries."""
+    pieces = []
+    for sentence in re.split(r"(?<=[।.?!])\s+", text):
+        cur = ""
+        for word in sentence.split():
+            if cur and len(cur) + len(word) + 1 > limit:
+                pieces.append(cur)
+                cur = word
+            else:
+                cur = f"{cur} {word}".strip()
+        if cur:
+            pieces.append(cur)
+    return pieces
+
+
+def kokoro_all(segments, pdir):
+    """One 16-bit mono wav per segment, spoken by Kokoro."""
+    import numpy as np
+    model = kokoro_model()
+    paths = []
+    for i, seg in enumerate(segments):
+        chunks, sr = [], 0
+        for piece in _tts_pieces(_tts_clean(seg["hi"])):
+            audio, sr = model.create(piece, voice=KOKORO_VOICE, speed=KOKORO_SPEED, lang="hi")
+            chunks.append(audio)
+        if not chunks or sum(len(c) for c in chunks) < sr * 0.2:
+            raise RuntimeError(f"Kokoro gave no audio for segment {i}")
+        path = pdir / f"k{i:03d}.wav"
+        w = wave.open(str(path), "wb")
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes((np.clip(np.concatenate(chunks), -1, 1) * 32767).astype("<i2").tobytes())
+        w.close()
+        paths.append(path)
+    return paths
+
+
+def synthesize(segments, pdir):
+    """Kokoro first. If it fails, redo the whole part with edge-tts so one part keeps one voice."""
+    try:
+        paths = kokoro_all(segments, pdir)
+        log(f"voice: Kokoro {KOKORO_VOICE}")
+        return paths
+    except Exception as e:
+        traceback.print_exc()
+        log(f"Kokoro failed, using backup voice {VOICE}: {str(e)[:200]}")
+        tg(f"⚠️ Kokoro आवाज़ नहीं चली, इस part में backup आवाज़ ({VOICE}) लगेगी।\n{str(e)[:300]}")
+        return asyncio.run(tts_all(segments, pdir))
+
+
 def build_audio(segments, pdir):
     """Returns (audio_wav_path, timeline[(start, end)], total_seconds)."""
-    mp3s = asyncio.run(tts_all(segments, pdir))
+    voice_files = synthesize(segments, pdir)
     sr = 44100
     out_path = pdir / "audio.wav"
     out = wave.open(str(out_path), "wb")
@@ -781,9 +878,9 @@ def build_audio(segments, pdir):
     out.setframerate(sr)
     silence = b"\x00\x00" * int(sr * PAUSE)
     t, timeline = 0.0, []
-    for i, mp3 in enumerate(mp3s):
+    for i, src in enumerate(voice_files):
         wav = pdir / f"s{i:03d}.wav"
-        run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp3), "-ar", str(sr), "-ac", "1",
+        run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-ar", str(sr), "-ac", "1",
              "-c:a", "pcm_s16le", str(wav)])
         w = wave.open(str(wav), "rb")
         n = w.getnframes()

@@ -1369,8 +1369,14 @@ def to_roman(text):
     return text
 
 
+def strip_links(text):
+    """The upload description must not contain the podcast link (or any other link)."""
+    text = re.sub(r"(?i)(?:https?://|www\.|youtu\.be/|youtube\.com/)\S*", "", str(text or ""))
+    return re.sub(r"[ \t]{2,}", " ", text).strip()
+
+
 STYLE_HINGLISH = (
-    "LANGUAGE STYLE (very important): write in easy, everyday Hinglish, the way a friendly YouTuber talks - simple "
+    "LANGUAGE STYLE (very important): write in easy, everyday Hinglish, the way a caring elder brother talks - simple "
     "Hindi sentences mixed with common English words - but ALWAYS in Devanagari script. Use the English words people "
     "really use in daily talk (written in Devanagari) instead of heavy or formal Hindi. Examples: 'मेन पॉइंट' not "
     "'मुख्य बिंदु'; 'स्पीड' not 'रफ़्तार'; 'टॉपिक' not 'विषय'; 'प्रॉब्लम' not 'समस्या'; 'आइडिया' not 'विचार'; "
@@ -1382,21 +1388,34 @@ STYLE_HINGLISH = (
 )
 
 
+BIG_BROTHER_TONE = (
+    "TONE (very important): speak like a loving, experienced elder brother (बड़ा भाई) explaining things to a younger "
+    "sibling. Always address the listener as 'तुम' (never 'आप' or 'तू'). Be warm, direct and honest, connect ideas to "
+    "daily life, and sometimes use natural phrases like 'देखो भाई', 'मेरी बात ध्यान से सुनो', 'अब असली बात समझो', "
+    "but do not repeat them in every segment. Motivate without long lectures and never insult the listener."
+)
+
+HOOK_RULE = (
+    "HOOK: the first 2-3 segments must be a powerful hook that makes the viewer stay: open with the most surprising "
+    "fact, a sharp question or a relatable real-life situation from this focus, and say what the viewer will learn. "
+    "Do NOT start with a greeting, channel intro or recap. The hook must be truthful, with no exaggerated claims. "
+)
+
+ENDING_RULE = (
+    "ENDING: finish with 3-5 segments that give one strong, practical life lesson (सीख) drawn from this content, in "
+    "the elder brother tone, with one simple action the viewer can start today. The very last segment must be that "
+    "lesson as a memorable line. If you ask viewers to subscribe, do it in one short line BEFORE the lesson. "
+    "NEVER talk about parts anywhere in the script: no 'पार्ट', no 'भाग' meaning a video part, no mention of a "
+    "previous or next video, no recap and no teaser. Do not ask viewers to watch the original video and do not "
+    "mention any link or description."
+)
+
+
 def script_prompt(meta, notes, k, n, part, words=None):
     words = words or WORDS_PER_PART
-    if n == 1:
-        role = ("Start with a strong hook. Within the first segments mention that this is a summary of the podcast "
-                f"\"{meta['title']}\" from {meta['channel']} and invite viewers to watch the original. "
-                "End by thanking viewers and asking them to subscribe.")
-    elif k == 1:
-        role = ("Start with a strong hook. Within the first segments mention that this is a summary of the podcast "
-                f"\"{meta['title']}\" from {meta['channel']} and invite viewers to watch the original. "
-                "End with a short teaser for the next part.")
-    elif k < n:
-        role = "Start with a 2-sentence recap of the previous part. End with a short teaser for the next part."
-    else:
-        role = ("Start with a 2-sentence recap of the previous part. End with the key takeaway, thank the viewers "
-                "and ask them to subscribe.")
+    intro = (f"Right after the hook, say in one simple line that this is a summary of the podcast "
+             f"\"{meta['title']}\" from {meta['channel']}. " if k == 1 else "")
+    role = HOOK_RULE + intro + ENDING_RULE
     return (
         f"Write the Hindi voice-over script for part {k} of {n} of a podcast summary video.\n"
         f"Podcast: {meta['title']} ({meta['channel']})\n"
@@ -1408,6 +1427,7 @@ def script_prompt(meta, notes, k, n, part, words=None):
         "- Split into short segments of 1-2 sentences (max 30 words each).\n"
         "- Each segment has \"hi\" (easy Hinglish in Devanagari) and \"en\" (accurate, natural English translation "
         "of that same segment, in plain English).\n"
+        f"- {BIG_BROTHER_TONE}\n"
         f"- {role}\n"
         "- Do not invent facts that are not in the source.\n"
         f"- {STYLE_HINGLISH}\n"
@@ -1500,11 +1520,12 @@ def main():
         base_title = to_roman(part.get("title") or part.get("title_hi") or plan.get("video_title")
                               or plan.get("video_title_hi") or meta["title"])
         title = f"{base_title[:88]} | Part {k}" if n_parts > 1 else base_title
-        desc = (
-            to_roman(plan.get("description") or plan.get("description_hi")) +
+        about = to_roman(plan.get("description") or plan.get("description_hi"))
+        desc = strip_links(
+            about +
             (f"\n\n📌 Part {k}/{n_parts}" if n_parts > 1 else "") +
-            f"\n\n🎙️ Original podcast: {meta['title']} — {meta['channel']}\n{url}\n"
-            "(Yeh original podcast ki Hindi summary hai. Poori baatcheet ke liye upar diya original video dekhein.)"
+            f"\n\n🎙️ Original podcast: {meta['title']} — {meta['channel']}\n"
+            "(Yeh original podcast ki Hindi summary hai.)"
         )
         publish_at = None
         offset_h = first_offset_h + (delay_h * (k - part_from) if delay_h > 0 else 0)

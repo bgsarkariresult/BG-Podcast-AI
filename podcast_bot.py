@@ -349,18 +349,48 @@ def llm_json(prompt):
 
 
 # ------------------------------------------------------------------ yt-dlp
-def ytdlp(args):
+# Ways to ask YouTube, tried in order until one works: (name, use cookies, extra yt-dlp args)
+YT_STRATEGIES = [
+    ("cookies", True, []),
+    ("no cookies", False, []),
+    ("cookies + other clients", True, ["--extractor-args", "youtube:player_client=web_safari,mweb,tv"]),
+    ("no cookies + android_vr", False, ["--extractor-args", "youtube:player_client=android_vr"]),
+]
+
+
+def yt_strategies():
+    """Without cookies.txt the cookie strategies would only repeat the others, so drop them."""
+    has = Path("cookies.txt").exists()
+    return [s for s in YT_STRATEGIES if has or not s[1]]
+
+
+def _ytdlp_once(args, strategy):
+    name, use_cookies, extra = strategy
     base = ["yt-dlp", "--no-playlist"]
-    if Path("cookies.txt").exists():
+    if use_cookies and Path("cookies.txt").exists():
         base += ["--cookies", "cookies.txt"]
-    p = subprocess.run(base + js_args() + args, capture_output=True, text=True)
+    p = subprocess.run(base + js_args() + extra + args, capture_output=True, text=True)
     if p.returncode == 0:
         return p.stdout
-    log("---- yt-dlp stderr (tail) ----\n" + p.stderr[-2500:] + "\n---- end ----")
+    log(f"---- yt-dlp stderr [{name}] (tail) ----\n" + p.stderr[-2500:] + "\n---- end ----")
     lines = [ln.strip() for ln in p.stderr.splitlines()]
     errs = [ln for ln in lines if ln.startswith("ERROR")]
     warns = [ln for ln in lines if ln.startswith("WARNING") or "cookie" in ln.lower()]
     raise RuntimeError("yt-dlp failed: " + " || ".join(errs + warns)[:1200])
+
+
+def ytdlp(args, strategy=None):
+    """Run yt-dlp. With no strategy given, try each one and raise the first error if all fail."""
+    if strategy:
+        return _ytdlp_once(args, strategy)
+    first = None
+    for st in yt_strategies():
+        try:
+            return _ytdlp_once(args, st)
+        except RuntimeError as e:
+            first = first or e
+            log(f"yt-dlp strategy '{st[0]}' failed")
+    raise first
 
 
 _JS_ARGS = None
@@ -528,19 +558,28 @@ def vtt_to_text(raw):
 
 
 def transcript_ytdlp_subs(url):
-    for attempt in range(3):
-        try:
-            ytdlp(["--skip-download", "--ignore-no-formats-error", "--write-subs", "--write-auto-subs",
-                   "--sub-langs", "hi-orig,hi,en-orig,en", "--sleep-subtitles", "2",
-                   "--sub-format", "vtt", "-o", str(WORK / "subs.%(ext)s"), url])
+    first = None
+    for st in yt_strategies():
+        for attempt in range(3):
+            try:
+                ytdlp(["--skip-download", "--ignore-no-formats-error", "--write-subs", "--write-auto-subs",
+                       "--sub-langs", "hi-orig,hi,en-orig,en", "--sleep-subtitles", "2",
+                       "--sub-format", "vtt", "-o", str(WORK / "subs.%(ext)s"), url], strategy=st)
+                break
+            except RuntimeError as e:
+                if "429" in str(e) and attempt < 2:  # YouTube rate limit: wait and retry
+                    wait = 45 * (attempt + 1)
+                    log(f"subtitles got 429, waiting {wait}s before retry {attempt + 2}/3")
+                    time.sleep(wait)
+                    continue
+                first = first or e
+                break
+        # yt-dlp can exit successfully without writing anything, so check the files themselves
+        if list(WORK.glob("subs.*.vtt")):
+            log(f"subtitles downloaded with strategy '{st[0]}'")
             break
-        except RuntimeError as e:
-            if "429" in str(e) and attempt < 2:  # YouTube rate limit: wait and retry
-                wait = 45 * (attempt + 1)
-                log(f"subtitles got 429, waiting {wait}s before retry {attempt + 2}/3")
-                time.sleep(wait)
-                continue
-            raise
+        log(f"no subtitles with strategy '{st[0]}'")
+
     order = ["hi-orig", "hi", "en-orig", "en"]
 
     def rank(p):
@@ -549,7 +588,7 @@ def transcript_ytdlp_subs(url):
 
     files = sorted(WORK.glob("subs.*.vtt"), key=rank)
     if not files:
-        raise RuntimeError("no subtitle files downloaded")
+        raise first or RuntimeError("no subtitle files downloaded")
     return vtt_to_text(files[0].read_text(encoding="utf-8", errors="ignore"))
 
 
@@ -615,7 +654,10 @@ def get_text(url, vid, force=False):
         except Exception as e:
             log(f"{name} failed: {str(e)[:600]}")
             errors.append(f"{name}: {str(e)[:220]}")
-    if not Path("cookies.txt").exists():
+    if any("403" in e for e in errors):
+        hint = ("\n\nYouTube ने इस रन को 403 (Forbidden) देकर रोका। पहले वर्कफ़्लो दोबारा चलाएँ (नया IP मिलता है)। "
+                "बार-बार यही आए तो YT_COOKIES में नई cookies डालें।")
+    elif not Path("cookies.txt").exists():
         hint = ("\n\nYouTube ने GitHub का IP ब्लॉक किया है। रेपो में YT_COOKIES secret जोड़ें "
                 "(cookies.txt का पूरा कंटेंट) और दोबारा चलाएँ।")
     elif not COOKIES_LOGGED_IN:

@@ -1,7 +1,7 @@
 requests
 edge-tts
 youtube-transcript-api
-yt-dlp[default]
+yt-dlp[default,curl-cffi]
 Pillow
 google-api-python-client
 google-auth

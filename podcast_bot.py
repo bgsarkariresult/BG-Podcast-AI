@@ -24,6 +24,8 @@ from pathlib import Path
 
 import requests
 
+import yt_schedule
+
 # ------------------------------------------------------------------ config
 WORK = Path("work")
 DONE_FILE = Path("done.json")
@@ -1574,7 +1576,13 @@ def main():
         if offset_h > 0:
             publish_at = (datetime.now(timezone.utc) + timedelta(hours=offset_h)).strftime(
                 "%Y-%m-%dT%H:%M:%S.000Z")
+        # Auto mode (YT_SCHEDULE_TIMES set): har part agle khali IST time par public hota hai
+        slot = yt_schedule.next_slot("podcast")
+        if slot:
+            publish_at = yt_schedule.rfc3339(slot)
         yid = upload(yt, video, title, desc, plan.get("tags", []), privacy, publish_at, thumb)
+        if slot:
+            yt_schedule.mark_used("podcast", slot)
         results.append({"part": k, "id": yid, "title": title, "scheduled": publish_at,
                         "minutes": round(total / 60, 1)})
         log(f"uploaded: https://youtu.be/{yid}")

@@ -263,5 +263,47 @@
         "minutes": 6.7
       }
     ]
+  },
+  "n2zYCQCxklw": {
+    "url": "https://www.youtube.com/watch?v=n2zYCQCxklw",
+    "title": "Ayodhya’s Biggest Podcast FT. Pawan Pandey | Akhilesh Yadav | UP Election | Yogi Adityanath |",
+    "date": "2026-12-14T15:43:21.486045+00:00",
+    "uploads": [
+      {
+        "part": 1,
+        "id": "CFUyZLvVFuI",
+        "title": "Ayodhya Yatra, PDA Formula Aur Yogi Sarkar Par Nishana | Part 1",
+        "scheduled": "2026-12-15T07:30:00Z",
+        "minutes": 7.7
+      },
+      {
+        "part": 2,
+        "id": "uOdSmhOiVkI",
+        "title": "1990 Firing Ka Sach, Akhilesh Ki Puja Aur Brahmin Politics | Part 2",
+        "scheduled": "2026-12-15T14:30:00Z",
+        "minutes": 8.0
+      },
+      {
+        "part": 3,
+        "id": "DCR7ysADdLE",
+        "title": "Student Politics, Brij Bhushan Connection Aur Netaji Ka Saath | Part 3",
+        "scheduled": "2026-12-16T07:30:00Z",
+        "minutes": 6.6
+      },
+      {
+        "part": 4,
+        "id": "lCuP3X1tXdc",
+        "title": "Jail Ke Din, 2012 Ki Jeet Aur Ayodhya Mein Vikas Ka Kaam | Part 4",
+        "scheduled": "2026-12-16T14:30:00Z",
+        "minutes": 6.1
+      },
+      {
+        "part": 5,
+        "id": "ebs21_-Wgkw",
+        "title": "Ayodhya Zameen Scam Ke Arop Aur 2027 Chunav Ka Formula | Part 5",
+        "scheduled": "2026-12-17T07:30:00Z",
+        "minutes": 6.6
+      }
+    ]
   }
 }

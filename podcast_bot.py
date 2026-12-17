@@ -270,6 +270,42 @@ def groq_llm(prompt, json_mode=True):
     raise RuntimeError("Groq LLM failed: " + str(last))
 
 
+def openrouter_llm(prompt, json_mode=True):
+    """Third backup AI (OpenRouter free model). Model can be changed with the OPENROUTER_MODEL env var."""
+    key = os.getenv("OPENROUTER_API_KEY")
+    if not key:
+        raise RuntimeError("OPENROUTER_API_KEY missing")
+    models = [m.strip() for m in (os.getenv("OPENROUTER_MODEL") or
+              "meta-llama/llama-3.3-70b-instruct:free,google/gemma-3-27b-it:free").split(",") if m.strip()]
+    last = None
+    for model in models:
+        body = {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.7}
+        if json_mode:
+            body["response_format"] = {"type": "json_object"}
+        for a in range(2):
+            try:
+                r = requests.post("https://openrouter.ai/api/v1/chat/completions",
+                                  headers={"Authorization": f"Bearer {key}"}, json=body, timeout=180)
+            except requests.RequestException as e:
+                last = f"{model}: {e}"
+                time.sleep(10)
+                continue
+            if r.status_code == 200:
+                try:
+                    out = r.json()["choices"][0]["message"]["content"]
+                    if out and out.strip():
+                        return out
+                    last = f"{model}: empty reply"
+                except (KeyError, IndexError, ValueError):
+                    last = f"{model}: bad reply {r.text[:150]}"
+                break
+            last = f"{model}: {r.status_code} {r.text[:200]}"
+            if r.status_code not in (429, 500, 502, 503, 504):
+                break
+            time.sleep(15 * (a + 1))
+    raise RuntimeError("OpenRouter failed: " + str(last))
+
+
 def shrink_prompt(prompt, ratio):
     """Emergency trim for the Groq fallback: keep the start (instructions) and the end (output format)."""
     n = max(2000, int(len(prompt) * ratio))
@@ -303,7 +339,11 @@ def llm(prompt, json_mode=True):
         try:
             return groq_llm(prompt, json_mode)
         except Exception as e2:
-            raise RuntimeError(f"Gemini: {str(err)[:380]} || Groq: {str(e2)[:380]}")
+            log("Groq unavailable; falling back to OpenRouter")
+            try:
+                return openrouter_llm(prompt, json_mode)
+            except Exception as e3:
+                raise RuntimeError(f"Gemini: {str(err)[:300]} || Groq: {str(e2)[:300]} || OpenRouter: {str(e3)[:300]}")
 
 
 GROQ_PIECE = 6000  # chars per Groq request, so one request stays under the free 8,000 tokens-per-minute limit
@@ -318,11 +358,15 @@ def llm_notes(prompt_for, text):
         log(f"Gemini unavailable for notes ({str(err)[:200]}); using Groq in small pieces")
     pieces = [text[i:i + GROQ_PIECE] for i in range(0, len(text), GROQ_PIECE)]
     out = []
-    for j, piece in enumerate(pieces, 1):
-        out.append(groq_llm(prompt_for(piece), json_mode=False).strip())
-        log(f"Groq notes piece {j}/{len(pieces)} done")
-        if j < len(pieces):
-            time.sleep(25)
+    try:
+        for j, piece in enumerate(pieces, 1):
+            out.append(groq_llm(prompt_for(piece), json_mode=False).strip())
+            log(f"Groq notes piece {j}/{len(pieces)} done")
+            if j < len(pieces):
+                time.sleep(25)
+    except Exception as err:
+        log(f"Groq unavailable for notes ({str(err)[:200]}); using OpenRouter")
+        return openrouter_llm(prompt_for(text), json_mode=False).strip()
     return "\n".join(out)
 
 

@@ -347,5 +347,47 @@
         "minutes": 4.9
       }
     ]
+  },
+  "schtWnCYBfA": {
+    "url": "https://www.youtube.com/watch?v=schtWnCYBfA",
+    "title": "रोज़ बस 1 आंवला | Amla & its benefits | Complete Ayurveda Podcast",
+    "date": "2026-12-18T06:33:04.346148+00:00",
+    "uploads": [
+      {
+        "part": 1,
+        "id": "tCkAEocyHdc",
+        "title": "Apni Prakriti Pehchano: Nadi Pariksha Aur Vata Dosha Ka Sach | Part 1",
+        "scheduled": "2026-12-20T07:30:00Z",
+        "minutes": 7.2
+      },
+      {
+        "part": 2,
+        "id": "UWGmC12v16M",
+        "title": "Pitta Aur Kapha Dosha: Sahi Diet Aur Lifestyle Tips | Part 2",
+        "scheduled": "2026-12-20T14:30:00Z",
+        "minutes": 7.1
+      },
+      {
+        "part": 3,
+        "id": "boJEXhYcuWY",
+        "title": "Paani Peene Ka Sahi Tarika Aur Fatty Liver Ka Ilaj | Part 3",
+        "scheduled": "2026-12-21T07:30:00Z",
+        "minutes": 4.4
+      },
+      {
+        "part": 4,
+        "id": "IqL8ccHzQPI",
+        "title": "Charak Samhita Ki 7 Cheezein Aur Amla Ke Chamatkar | Part 4",
+        "scheduled": "2026-12-21T14:30:00Z",
+        "minutes": 9.2
+      },
+      {
+        "part": 5,
+        "id": "EzIw49KoNS0",
+        "title": "Safed Makkhan, Rice Ka Sach Aur Brain Power Kaise Badhayein | Part 5",
+        "scheduled": "2026-12-22T07:30:00Z",
+        "minutes": 6.9
+      }
+    ]
   }
 }

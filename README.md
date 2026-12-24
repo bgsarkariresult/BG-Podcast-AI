@@ -1,6 +1,10 @@
 # BG-Podcast-AI
 Automated YouTube Podcast Summary System
 
+## AI मॉडल
+
+Gemini मॉडल क्रम: `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-3.6-flash`। मुख्य बॉट में `GEMINI_MODEL`, Title Doctor में `GEMINI_MODELS` से बदल सकते हैं।
+
 ## Title Doctor
 
 `title-doctor.yml` हर 3 घंटे: 24-72 घंटे पुराने, 50 से कम views वाले public वीडियो का title एक बार बदलता है, 48 घंटे बाद views की रिपोर्ट (200+ सफल)। रिकॉर्ड `title_state.json` में (BG Automation dashboard में दिखता है)। सिर्फ़ सुझाव चाहिए तो repo variable `TITLE_DOCTOR_MODE` = `dry`। `YT_TOKEN` में `youtube` permission चाहिए (`get_token.py`)।
@@ -8,3 +12,4 @@ Automated YouTube Podcast Summary System
 ## काम का इतिहास
 
 - 2026-12-24: Title Doctor जोड़ा।
+- 2026-12-24: Gemini मॉडल का नया क्रम: `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-3.6-flash`। एक मॉडल सारी keys पर आज़माया जाता है, फिर अगला। नकली API जवाब से जाँचा; असली रन पर जाँच बाकी।

@@ -31,7 +31,7 @@ WORK = Path("work")
 DONE_FILE = Path("done.json")
 
 # Comma-separated list, tried in order; a model that returns 404 (retired) is skipped automatically.
-GEMINI_MODELS = [m.strip() for m in (os.getenv("GEMINI_MODEL") or "gemini-3.6-flash,gemini-3.8-flash").split(",")
+GEMINI_MODELS = [m.strip() for m in (os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.6-flash").split(",")
                  if m.strip()]
 # Groq model names change often; leave these unset to auto-pick from Groq's live model list.
 GROQ_LLM = os.getenv("GROQ_LLM_MODEL") or ""

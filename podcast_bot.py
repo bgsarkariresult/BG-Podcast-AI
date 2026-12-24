@@ -33,6 +33,9 @@ DONE_FILE = Path("done.json")
 # Comma-separated list, tried in order; a model that returns 404 (retired) is skipped automatically.
 GEMINI_MODELS = [m.strip() for m in (os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.6-flash").split(",")
                  if m.strip()]
+# लंबी स्क्रिप्ट (podcast के भाग) के लिए बेहतर मॉडल पहले; बाकी छोटे काम GEMINI_MODELS से।
+GEMINI_LONG_MODELS = [m.strip() for m in (os.getenv("GEMINI_LONG_MODEL") or "gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite").split(",")
+                      if m.strip()]
 # Groq model names change often; leave these unset to auto-pick from Groq's live model list.
 GROQ_LLM = os.getenv("GROQ_LLM_MODEL") or ""
 GROQ_STT = os.getenv("GROQ_STT_MODEL") or ""
@@ -121,9 +124,9 @@ class ModelNotFound(Exception):
 _GEMINI_DEAD = {}  # model -> time.time() until which we skip it (quota exhausted / long outage)
 
 
-def _gemini_all_dead():
-    now = time.time()
-    return bool(GEMINI_MODELS) and all(_GEMINI_DEAD.get(m, 0) > now for m in GEMINI_MODELS)
+def _gemini_all_dead(models=None):
+    now, models = time.time(), models or GEMINI_MODELS
+    return bool(models) and all(_GEMINI_DEAD.get(m, 0) > now for m in models)
 
 
 def _gemini_one(prompt, json_mode, model):
@@ -178,11 +181,12 @@ def _gemini_one(prompt, json_mode, model):
     raise RuntimeError(f"Gemini ({model}) failed: " + str(last))
 
 
-def gemini(prompt, json_mode=True):
+def gemini(prompt, json_mode=True, models=None):
+    models = models or GEMINI_MODELS
     if not GEMINI_KEYS:
         raise RuntimeError("no Gemini keys set")
     last = None
-    for model in GEMINI_MODELS:
+    for model in models:
         if _GEMINI_DEAD.get(model, 0) > time.time():
             last = RuntimeError(f"{model} skipped (quota exhausted recently)")
             continue
@@ -193,7 +197,7 @@ def gemini(prompt, json_mode=True):
             last = e
         except RuntimeError as e:
             last = e
-    raise RuntimeError(f"Gemini failed on all models {GEMINI_MODELS}: {last}")
+    raise RuntimeError(f"Gemini failed on all models {models}: {last}")
 
 
 _GROQ_MODELS = None
@@ -313,14 +317,14 @@ def shrink_prompt(prompt, ratio):
     return prompt[:head] + "\n...[trimmed to fit the model limit]...\n" + prompt[-(n - head):]
 
 
-def gemini_retry(prompt, json_mode=True, rounds=3):
+def gemini_retry(prompt, json_mode=True, rounds=3, models=None):
     """Gemini 503 ("high demand") and 429 are usually temporary: wait and retry before giving up."""
     err = None
     for rnd in range(rounds):
-        if _gemini_all_dead():
+        if _gemini_all_dead(models):
             raise RuntimeError("Gemini quota exhausted; using Groq")
         try:
-            return gemini(prompt, json_mode)
+            return gemini(prompt, json_mode, models)
         except Exception as e:
             err = e
             log(f"Gemini round {rnd + 1}/{rounds} failed: {str(e)[:400]}")
@@ -331,9 +335,9 @@ def gemini_retry(prompt, json_mode=True, rounds=3):
     raise err if err else RuntimeError("Gemini unavailable")
 
 
-def llm(prompt, json_mode=True):
+def llm(prompt, json_mode=True, models=None):
     try:
-        return gemini_retry(prompt, json_mode)
+        return gemini_retry(prompt, json_mode, models=models)
     except Exception as err:
         log("Gemini unavailable; falling back to Groq")
         try:
@@ -382,11 +386,11 @@ def parse_json(text):
         raise
 
 
-def llm_json(prompt):
+def llm_json(prompt, models=None):
     last = None
     for _ in range(3):
         try:
-            return parse_json(llm(prompt, True))
+            return parse_json(llm(prompt, True, models))
         except Exception as e:
             last = e
             log(f"bad JSON from LLM, retrying: {e}")
@@ -1587,7 +1591,7 @@ def main():
         pdir.mkdir()
         words = WORDS_PER_PART
         for attempt in range(2):
-            script = llm_json(script_prompt(meta, notes, k, n_parts, part, words))
+            script = llm_json(script_prompt(meta, notes, k, n_parts, part, words), GEMINI_LONG_MODELS)
             segs = [s for s in script.get("segments", []) if (s.get("hi") or "").strip()]
             if len(segs) < 5:
                 raise RuntimeError(f"part {k}: script too short ({len(segs)} segments)")

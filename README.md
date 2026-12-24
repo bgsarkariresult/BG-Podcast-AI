@@ -3,7 +3,7 @@ Automated YouTube Podcast Summary System
 
 ## AI मॉडल
 
-Gemini मॉडल क्रम: `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-3.6-flash`। मुख्य बॉट में `GEMINI_MODEL`, Title Doctor में `GEMINI_MODELS` से बदल सकते हैं।
+Gemini मॉडल क्रम: `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-3.6-flash`। मुख्य बॉट में `GEMINI_MODEL`, Title Doctor में `GEMINI_MODELS` से बदल सकते हैं। सिर्फ़ podcast की लंबी स्क्रिप्ट: `gemini-3.8-flash` → `gemini-3.6-flash` → `gemini-3.5-flash-lite` (`GEMINI_LONG_MODEL`)।
 
 ## Title Doctor
 
@@ -13,3 +13,4 @@ Gemini मॉडल क्रम: `gemini-3.5-flash-lite` → `gemini-3.1-flash-
 
 - 2026-12-24: Title Doctor जोड़ा।
 - 2026-12-24: Gemini मॉडल का नया क्रम: `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-3.6-flash`। एक मॉडल सारी keys पर आज़माया जाता है, फिर अगला। नकली API जवाब से जाँचा; असली रन पर जाँच बाकी।
+- 2026-12-24: लंबी स्क्रिप्ट के लिए अलग क्रम (3.8 → 3.6 → 3.5-lite), बाकी काम lite क्रम पर। असली रन पर जाँच बाकी।

@@ -1,0 +1,61 @@
+name: BG Podcast AI - Title Doctor
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */3 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: title-doctor
+  cancel-in-progress: false
+
+jobs:
+  title-doctor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Python packages
+        run: pip install requests google-auth google-api-python-client google-genai
+
+      - name: Title जाँचो
+        env:
+          # title अपने आप बदलता है; रोकना हो तो Repo Variables में TITLE_DOCTOR_MODE = dry
+          TITLE_DOCTOR_MODE: ${{ vars.TITLE_DOCTOR_MODE || 'auto' }}
+          YT_TOKEN: ${{ secrets.YT_TOKEN }}
+          YT_CLIENT: ${{ secrets.YT_CLIENT }}
+          YT_CLIENT_SECRETS: ${{ secrets.YT_CLIENT_SECRETS }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_MODEL_NAME: gemini-3.6-flash
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python title_doctor.py
+
+      - name: रिकॉर्ड save करो
+        if: always()
+        run: |
+          [ -f title_state.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add title_state.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: title doctor state [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep 10
+          done
+          exit 1

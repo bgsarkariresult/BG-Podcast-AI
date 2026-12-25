@@ -3,7 +3,7 @@ name: BG Podcast AI - Title Doctor
 on:
   workflow_dispatch:
   schedule:
-    - cron: "23 */3 * * *"
+    - cron: "23 */6 * * *"   # दिन में 4 बार
 
 permissions:
   contents: write

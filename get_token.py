@@ -1,5 +1,5 @@
 """PC par ek baar chalayein (client_secrets.json isi folder me rakhein).
-Bani hui token.json ka poora text GitHub secret YT_TOKEN me daalein.
+Bani hui token.json ka poora text GitHub secret YOUTUBE_TOKEN me daalein.
 
     pip install google-auth-oauthlib
     python get_token.py

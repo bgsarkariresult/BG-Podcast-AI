@@ -1,0 +1,10 @@
+*.onnx
+*.bin
+*.wav
+*.mp4
+token.json
+client_secrets.json
+__pycache__/
+models/
+fr/
+meta.json

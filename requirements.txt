@@ -1,11 +1,6 @@
-requests
-edge-tts
-youtube-transcript-api
-yt-dlp[default,curl-cffi]
-Pillow
+kokoro-onnx==0.6.1
+numpy
+pillow
 google-api-python-client
 google-auth
-google-auth-httplib2
-rembg[cpu]
-opencv-python-headless<5
-kokoro-onnx==0.6.1
+google-auth-oauthlib

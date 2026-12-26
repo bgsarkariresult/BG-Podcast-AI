@@ -1,18 +1,15 @@
-# BG-Podcast-AI
-Automated YouTube Podcast Summary System
+# 3D Joke Shorts Bot (Gemini)
 
-## AI मॉडल
+1. GitHub par nayi repo banayein aur is folder ki saari files upload karein (`.github` folder bhi).
+2. Google Cloud mein YouTube Data API v3 on karein. OAuth consent screen "In production" rakhein (Testing mein login 7 din mein expire hota hai). Desktop OAuth client ki file `client_secrets.json` naam se save karein.
+3. PC par: `pip install google-auth-oauthlib`, phir `python get_token.py`. Joke wale channel se login karein.
+4. Repo > Settings > Secrets and variables > Actions: secret `YOUTUBE_TOKEN` = token.json ka poora text. `GEMINI_API_KEY` (Google AI Studio se) bhi secret mein daalein. Telegram ke secrets optional hain.
+5. Actions tab > joke-bot > Run workflow. Pehli video private upload hogi. Theek lage to Variables mein `YOUTUBE_PRIVACY` = `public` karein.
 
-Gemini मॉडल क्रम: `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-3.6-flash`। मुख्य बॉट में `GEMINI_MODEL`, Title Doctor में `GEMINI_MODELS` से बदल सकते हैं। सिर्फ़ podcast की लंबी स्क्रिप्ट: `gemini-3.8-flash` → `gemini-3.6-flash` → `gemini-3.5-flash-lite` (`GEMINI_LONG_MODEL`)।
+token.json aur client_secrets.json ko repo mein kabhi upload na karein.
 
-## Title Doctor
+## इस repo के बारे में
 
-`title-doctor.yml` दिन में 4 बार: 24-72 घंटे पुराने, 50 से कम views वाले public वीडियो का title एक बार बदलता है, 48 घंटे बाद views की रिपोर्ट (200+ सफल)। रिकॉर्ड `title_state.json` में (BG Automation dashboard में दिखता है)। सिर्फ़ सुझाव चाहिए तो repo variable `TITLE_DOCTOR_MODE` = `dry`। `YT_TOKEN` में `youtube` permission चाहिए (`get_token.py`)।
-
-## काम का इतिहास
-
-- 2026-12-24: Title Doctor जोड़ा।
-- 2026-12-24: Gemini मॉडल का नया क्रम: `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-3.6-flash`। एक मॉडल सारी keys पर आज़माया जाता है, फिर अगला। नकली API जवाब से जाँचा; असली रन पर जाँच बाकी।
-- 2026-12-24: लंबी स्क्रिप्ट के लिए अलग क्रम (3.8 → 3.6 → 3.5-lite), बाकी काम lite क्रम पर। असली रन पर जाँच बाकी।
-- 2026-12-25: Title Doctor अब दिन में 4 बार चलता है (IST 05:53, 11:53, 17:53, 23:53)।
-- 2026-12-25: Title Doctor और Podcast Auto (Trending) workflow GitHub Actions में बंद (disable) किए। दोबारा चालू: Actions → workflow → Enable workflow।
+- 2026-12-26: Podcast bot हटाकर Joke 3D Bot जोड़ा (पुराना code git history में है)।
+- Secrets: `GEMINI_API_KEY` न हो तो `GEMINI_API_KEY_1`, `YOUTUBE_TOKEN` न हो तो `YT_TOKEN` + `YT_CLIENT_SECRETS`।
+- हाथ से चलाना: Actions → joke-3d-bot → Run workflow (या `.github/run-joke` बदलकर push करें)।

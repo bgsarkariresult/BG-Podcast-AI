@@ -1,0 +1,517 @@
+[
+ {
+  "scene": "hall",
+  "other": "Officer",
+  "title": "Pappu ka exam kab hoga?",
+  "lines": [
+   [
+    "O",
+    "Beta, exam cancel ho gaya.",
+    "बेटा, एग्ज़ाम कैंसल हो गया।"
+   ],
+   [
+    "P",
+    "Agli date kab aayegi?",
+    "अगली डेट कब आएगी?"
+   ],
+   [
+    "O",
+    "Jab tumhare pote form bharenge!",
+    "जब तुम्हारे पोते फ़ॉर्म भरेंगे!"
+   ]
+  ]
+ },
+ {
+  "scene": "class",
+  "other": "Teacher",
+  "title": "Pappu aur homework",
+  "lines": [
+   [
+    "O",
+    "Homework kahan hai?",
+    "होमवर्क कहाँ है?"
+   ],
+   [
+    "P",
+    "Sir, bijli nahi thi.",
+    "सर, बिजली नहीं थी।"
+   ],
+   [
+    "O",
+    "Toh mombatti jala lete!",
+    "तो मोमबत्ती जला लेते!"
+   ],
+   [
+    "P",
+    "Maachis TV ke paas thi, aur TV bina bijli dikhta nahi!",
+    "माचिस टीवी के पास थी, और बिना बिजली टीवी दिखता नहीं!"
+   ]
+  ]
+ },
+ {
+  "scene": "home",
+  "other": "Dadi",
+  "title": "Online padhai",
+  "lines": [
+   [
+    "O",
+    "Phone mein kya kar raha hai?",
+    "फ़ोन में क्या कर रहा है?"
+   ],
+   [
+    "P",
+    "Online padhai, Dadi.",
+    "ऑनलाइन पढ़ाई, दादी।"
+   ],
+   [
+    "O",
+    "Padhai mein chicken dinner kaun bolta hai?",
+    "पढ़ाई में चिकन डिनर कौन बोलता है?"
+   ],
+   [
+    "P",
+    "Yeh Home Science hai!",
+    "यह होम साइंस है!"
+   ]
+  ]
+ },
+ {
+  "scene": "hall",
+  "other": "Doctor",
+  "title": "Bhoolne ki bimari",
+  "lines": [
+   [
+    "P",
+    "Doctor sahab, main sab bhool jata hoon.",
+    "डॉक्टर साहब, मैं सब भूल जाता हूँ।"
+   ],
+   [
+    "O",
+    "Kab se?",
+    "कब से?"
+   ],
+   [
+    "P",
+    "Kab se kya?",
+    "कब से क्या?"
+   ],
+   [
+    "O",
+    "Pehle fees de do.",
+    "पहले फ़ीस दे दो।"
+   ],
+   [
+    "P",
+    "Woh toh de chuka!",
+    "वो तो दे चुका!"
+   ]
+  ]
+ },
+ {
+  "scene": "shop",
+  "other": "Chaiwala",
+  "title": "Udhaar wali chai",
+  "lines": [
+   [
+    "P",
+    "Uncle, ek chai udhaar.",
+    "अंकल, एक चाय उधार।"
+   ],
+   [
+    "O",
+    "Paise kab doge?",
+    "पैसे कब दोगे?"
+   ],
+   [
+    "P",
+    "Jab naukri lagegi.",
+    "जब नौकरी लगेगी।"
+   ],
+   [
+    "O",
+    "Beta, yeh toh daan ho gaya!",
+    "बेटा, यह तो दान हो गया!"
+   ]
+  ]
+ },
+ {
+  "scene": "bus",
+  "other": "Conductor",
+  "title": "Bus ka ticket",
+  "lines": [
+   [
+    "O",
+    "Ticket dikhao.",
+    "टिकट दिखाओ।"
+   ],
+   [
+    "P",
+    "Main toh khada hoon.",
+    "मैं तो खड़ा हूँ।"
+   ],
+   [
+    "O",
+    "Toh?",
+    "तो?"
+   ],
+   [
+    "P",
+    "Ticket baithne ka hota hai na!",
+    "टिकट बैठने का होता है ना!"
+   ]
+  ]
+ },
+ {
+  "scene": "class",
+  "other": "Teacher",
+  "title": "Sabse tez cheez",
+  "lines": [
+   [
+    "O",
+    "Duniya mein sabse tez kya hai?",
+    "दुनिया में सबसे तेज़ क्या है?"
+   ],
+   [
+    "P",
+    "Lunch ki ghanti ke baad main, sir!",
+    "लंच की घंटी के बाद मैं, सर!"
+   ]
+  ]
+ },
+ {
+  "scene": "home",
+  "other": "Dadi",
+  "title": "Subah uthna",
+  "lines": [
+   [
+    "O",
+    "Uth ja, suraj nikal aaya!",
+    "उठ जा, सूरज निकल आया!"
+   ],
+   [
+    "P",
+    "Dadi, woh toh roz nikalta hai.",
+    "दादी, वो तो रोज़ निकलता है।"
+   ],
+   [
+    "O",
+    "Aur tu?",
+    "और तू?"
+   ],
+   [
+    "P",
+    "Main special mauke par!",
+    "मैं ख़ास मौके पर!"
+   ]
+  ]
+ },
+ {
+  "scene": "class",
+  "other": "Teacher",
+  "title": "Exam ki tayari",
+  "lines": [
+   [
+    "O",
+    "Exam ki tayari kaisi hai?",
+    "एग्ज़ाम की तैयारी कैसी है?"
+   ],
+   [
+    "P",
+    "Poori sir. Pen naya, kapde press.",
+    "पूरी सर। पेन नया, कपड़े प्रेस।"
+   ],
+   [
+    "O",
+    "Aur padhai?",
+    "और पढ़ाई?"
+   ],
+   [
+    "P",
+    "Sir, sab kuch ek saath nahi hota!",
+    "सर, सब कुछ एक साथ नहीं होता!"
+   ]
+  ]
+ },
+ {
+  "scene": "shop",
+  "other": "Chaiwala",
+  "title": "Garam chai",
+  "lines": [
+   [
+    "P",
+    "Uncle, chai thandi hai.",
+    "अंकल, चाय ठंडी है।"
+   ],
+   [
+    "O",
+    "Toh ise iced tea bolo.",
+    "तो इसे आइस्ड टी बोलो।"
+   ],
+   [
+    "P",
+    "Iced tea ke kitne?",
+    "आइस्ड टी के कितने?"
+   ],
+   [
+    "O",
+    "Double!",
+    "डबल!"
+   ]
+  ]
+ },
+ {
+  "scene": "hall",
+  "other": "Doctor",
+  "title": "Neend ki problem",
+  "lines": [
+   [
+    "P",
+    "Raat ko neend nahi aati.",
+    "रात को नींद नहीं आती।"
+   ],
+   [
+    "O",
+    "Phone band karke kitaab padho.",
+    "फ़ोन बंद करके किताब पढ़ो।"
+   ],
+   [
+    "P",
+    "Kitaab se toh din mein bhi aati hai!",
+    "किताब से तो दिन में भी आती है!"
+   ],
+   [
+    "O",
+    "Toh ilaaj mil gaya!",
+    "तो इलाज मिल गया!"
+   ]
+  ]
+ },
+ {
+  "scene": "home",
+  "other": "Dadi",
+  "title": "Mobile ki battery",
+  "lines": [
+   [
+    "O",
+    "Itna udaas kyun hai?",
+    "इतना उदास क्यों है?"
+   ],
+   [
+    "P",
+    "Dadi, sirf ek percent bacha hai.",
+    "दादी, सिर्फ़ एक परसेंट बचा है।"
+   ],
+   [
+    "O",
+    "Marks?",
+    "मार्क्स?"
+   ],
+   [
+    "P",
+    "Nahi, battery!",
+    "नहीं, बैटरी!"
+   ]
+  ]
+ },
+ {
+  "scene": "class",
+  "other": "Teacher",
+  "title": "Late kyun aaye?",
+  "lines": [
+   [
+    "O",
+    "Late kyun aaye?",
+    "लेट क्यों आए?"
+   ],
+   [
+    "P",
+    "Raaste mein board tha, school aage hai, dheere chalein.",
+    "रास्ते में बोर्ड था, आगे स्कूल है, धीरे चलें।"
+   ]
+  ]
+ },
+ {
+  "scene": "bus",
+  "other": "Conductor",
+  "title": "Window seat",
+  "lines": [
+   [
+    "P",
+    "Mujhe window seat chahiye.",
+    "मुझे विंडो सीट चाहिए।"
+   ],
+   [
+    "O",
+    "Saari bhari hain.",
+    "सारी भरी हैं।"
+   ],
+   [
+    "P",
+    "Toh ek nayi window bana do!",
+    "तो एक नई विंडो बना दो!"
+   ]
+  ]
+ },
+ {
+  "scene": "hall",
+  "other": "Officer",
+  "title": "Result kab aayega?",
+  "lines": [
+   [
+    "P",
+    "Sir, result kab aayega?",
+    "सर, रिज़ल्ट कब आएगा?"
+   ],
+   [
+    "O",
+    "Bahut jaldi.",
+    "बहुत जल्दी।"
+   ],
+   [
+    "P",
+    "Yeh toh pichle saal bhi bola tha.",
+    "यह तो पिछले साल भी बोला था।"
+   ],
+   [
+    "O",
+    "Dekho, hum apni baat par tike hain!",
+    "देखो, हम अपनी बात पर टिके हैं!"
+   ]
+  ]
+ },
+ {
+  "scene": "shop",
+  "other": "Chaiwala",
+  "title": "Chai aur sapne",
+  "lines": [
+   [
+    "O",
+    "Bada hokar kya banega?",
+    "बड़ा होकर क्या बनेगा?"
+   ],
+   [
+    "P",
+    "Aapki dukaan ka malik.",
+    "आपकी दुकान का मालिक।"
+   ],
+   [
+    "O",
+    "Kaise?",
+    "कैसे?"
+   ],
+   [
+    "P",
+    "Udhaar itna hoga ki hissa mera!",
+    "उधार इतना होगा कि हिस्सा मेरा!"
+   ]
+  ]
+ },
+ {
+  "scene": "home",
+  "other": "Dadi",
+  "title": "Sabzi lane gaya",
+  "lines": [
+   [
+    "O",
+    "Dhaniya laya?",
+    "धनिया लाया?"
+   ],
+   [
+    "P",
+    "Haan Dadi, yeh lo.",
+    "हाँ दादी, यह लो।"
+   ],
+   [
+    "O",
+    "Yeh toh pudina hai!",
+    "यह तो पुदीना है!"
+   ],
+   [
+    "P",
+    "Dhaniya ne naya look liya hai.",
+    "धनिया ने नया लुक लिया है।"
+   ]
+  ]
+ },
+ {
+  "scene": "class",
+  "other": "Teacher",
+  "title": "Maths ka sawal",
+  "lines": [
+   [
+    "O",
+    "Das aam mein se do kha liye, kitne bache?",
+    "दस आम में से दो खा लिए, कितने बचे?"
+   ],
+   [
+    "P",
+    "Sir, pehle aam dikhaiye.",
+    "सर, पहले आम दिखाइए।"
+   ],
+   [
+    "O",
+    "Maan lo!",
+    "मान लो!"
+   ],
+   [
+    "P",
+    "Toh maan lijiye maine jawab de diya.",
+    "तो मान लीजिए मैंने जवाब दे दिया।"
+   ]
+  ]
+ },
+ {
+  "scene": "hall",
+  "other": "Doctor",
+  "title": "Exercise",
+  "lines": [
+   [
+    "O",
+    "Roz chala karo.",
+    "रोज़ चला करो।"
+   ],
+   [
+    "P",
+    "Main roz chalta hoon.",
+    "मैं रोज़ चलता हूँ।"
+   ],
+   [
+    "O",
+    "Kahan tak?",
+    "कहाँ तक?"
+   ],
+   [
+    "P",
+    "Bistar se fridge tak!",
+    "बिस्तर से फ़्रिज तक!"
+   ]
+  ]
+ },
+ {
+  "scene": "hall",
+  "other": "Officer",
+  "title": "Admit card photo",
+  "lines": [
+   [
+    "O",
+    "Yeh photo tumhari nahi lagti.",
+    "यह फ़ोटो तुम्हारी नहीं लगती।"
+   ],
+   [
+    "P",
+    "Sir, form bharte waqt ki hai.",
+    "सर, फ़ॉर्म भरते वक़्त की है।"
+   ],
+   [
+    "O",
+    "Ismein toh baccha hai!",
+    "इसमें तो बच्चा है!"
+   ],
+   [
+    "P",
+    "Exam bhi toh ab hua hai!",
+    "एग्ज़ाम भी तो अब हुआ है!"
+   ]
+  ]
+ }
+]

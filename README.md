@@ -13,3 +13,8 @@ token.json aur client_secrets.json ko repo mein kabhi upload na karein.
 - 2026-12-26: Podcast bot हटाकर Joke 3D Bot जोड़ा (पुराना code git history में है)।
 - Secrets: `GEMINI_API_KEY` न हो तो `GEMINI_API_KEY_1`, `YOUTUBE_TOKEN` न हो तो `YT_TOKEN` + `YT_CLIENT_SECRETS`।
 - हाथ से चलाना: Actions → joke-3d-bot → Run workflow (या `.github/run-joke` बदलकर push करें)।
+
+## Schedule और Buffer
+
+- रोज़ दोपहर 2 और रात 9 बजे (IST) वीडियो public होती है (YouTube पर तब तक private दिखती है)।
+- Buffer: secret `BUFFER_API_KEY` डालने पर वही वीडियो उसी समय Instagram/Facebook पर भी जाती है।

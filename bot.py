@@ -2,6 +2,7 @@ import os, sys, json, re, glob, shutil, random, subprocess, wave, urllib.request
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance
 import kokoro_voice as kv
+import yt_schedule, buffer_uploader
 
 FPS, SR = 12, 24000
 SCENES = ("courtyard", "classroom", "room", "shop")
@@ -87,7 +88,7 @@ def render(joke):
     p.stdin.close()
     if p.wait(): raise SystemExit("ffmpeg failed")
 
-def upload(path,title):
+def upload(path,title,slot=None):
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
     from googleapiclient.http import MediaFileUpload
@@ -99,6 +100,8 @@ def upload(path,title):
     yt=build("youtube","v3",credentials=creds)
     body={"snippet":{"title":f"{title} 😂 #Shorts","description":"Pappu ke mazedaar cartoon jokes. #funny #jokes #cartoon","categoryId":"23"},
           "status":{"privacyStatus":os.environ.get("YOUTUBE_PRIVACY") or "private","selfDeclaredMadeForKids":False}}
+    if slot:  # schedule: tay time par apne aap public
+        body["status"].update(privacyStatus="private", publishAt=yt_schedule.rfc3339(slot))
     r=yt.videos().insert(part="snippet,status",body=body,media_body=MediaFileUpload(path)).execute()
     return "https://youtu.be/"+r["id"]
 
@@ -116,6 +119,10 @@ if __name__ == "__main__":
     print("Joke:", joke["title"])
     render(joke)
     if "--dry-run" in sys.argv: raise SystemExit(0)
-    url = upload("video.mp4", joke["title"])
+    slot = yt_schedule.next_slot("joke")
+    url = upload("video.mp4", joke["title"], slot)
+    if slot: yt_schedule.mark_used("joke", slot)
     used.append(joke["title"]); json.dump(used, open("used.json", "w"), ensure_ascii=False)
-    notify("Nayi video upload hui: " + url); print(url)
+    when = yt_schedule.label(slot) if slot else "turant"
+    buffer_uploader.queue_reel("video.mp4", f"{joke['title']} 😂 #funny #jokes #cartoon", yt_schedule.rfc3339(slot) if slot else "")
+    notify(f"Nayi video upload hui ({when}): {url}"); print(url, when)

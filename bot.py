@@ -12,27 +12,30 @@ def load(path, default):
     return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else default
 
 def gemini_joke(used):
-    key = os.environ.get("GEMINI_API_KEY")
-    if not key: return None
-    model = os.environ.get("GEMINI_MODEL") or "gemini-3.6-flash"
+    names = ("GEMINI_API_KEY", "GEMINI_API_KEY_1", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3")
+    keys = list(dict.fromkeys(k for k in (os.environ.get(n, "").strip() for n in names) if k))
+    if not keys: return None
+    models = list(dict.fromkeys(m for m in (os.environ.get("GEMINI_MODEL"), "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite") if m))
     prompt = ("Write ONE original, clean, family-friendly Hinglish comedy sketch for a 25-35 second YouTube Short. "
       "Two characters: Pappu (a naughty kid) and ONE of Mummy, Dadi, Teacher, Chaiwala. Pick the scene that fits the story: courtyard, classroom, room or shop (tea stall). 6 to 9 short lines, strong punchline at the end. "
       "No religion, politics, caste, body shaming, violence or real people. Do not repeat these titles: " + ", ".join(used[-60:]) +
       '. Reply with JSON only: {"title":"short Hinglish title","other":"Mummy|Dadi|Teacher|Chaiwala","scene":"courtyard|classroom|room|shop",'
       '"lines":[{"who":"P or O","sub":"Hinglish in Roman script","hindi":"same line in Devanagari"}]}')
     body = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json", "temperature": 1.1}}
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    for attempt in range(3):
-        try:
-            req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json", "x-goog-api-key": key})
-            data = json.load(urllib.request.urlopen(req, timeout=90))
-            j = json.loads(data["candidates"][0]["content"]["parts"][0]["text"])
-            ok = (j["other"] in OTHERS and j["scene"] in SCENES and j["title"] and j["title"] not in used and 4 <= len(j["lines"]) <= 10
-                  and all(l["who"] in ("P", "O") and 0 < len(l["sub"]) <= 90 and l["hindi"] for l in j["lines"]))
-            if ok: return j
-            print("Gemini reply not usable, retrying")
-        except Exception as e:
-            print("Gemini error:", type(e).__name__, getattr(e, "code", ""))
+    # ek model sari keys par, phir agla model
+    for model in models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        for n, key in enumerate(keys, 1):
+            try:
+                req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json", "x-goog-api-key": key})
+                data = json.load(urllib.request.urlopen(req, timeout=60))
+                j = json.loads(data["candidates"][0]["content"]["parts"][0]["text"])
+                ok = (j["other"] in OTHERS and j["scene"] in SCENES and j["title"] and j["title"] not in used and 4 <= len(j["lines"]) <= 10
+                      and all(l["who"] in ("P", "O") and 0 < len(l["sub"]) <= 90 and l["hindi"] for l in j["lines"]))
+                if ok: return j
+                print(f"Gemini reply not usable ({model}, key {n})")
+            except Exception as e:
+                print(f"Gemini error ({model}, key {n}):", type(e).__name__, getattr(e, "code", ""))
     return None
 
 def backup_joke(used):

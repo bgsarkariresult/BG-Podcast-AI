@@ -24,7 +24,10 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python bot.py
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINI_API_KEY_1 }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN || secrets.YT_TOKEN }}
           YT_CLIENT_SECRETS: ${{ secrets.YT_CLIENT_SECRETS }}
